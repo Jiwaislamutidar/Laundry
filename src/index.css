@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  /* --- WARNA KUSTOM HYDRO WASH --- */
+  --color-primary: #00448c;
+  --color-primary-container: #005bb7;
+  --color-primary-fixed: #d7e3ff;
+  --color-on-primary: #ffffff;
+  
+  --color-secondary: #00677f;
+  --color-secondary-container: #00ccf9;
+  --color-secondary-fixed: #b7eaff;
+  --color-on-secondary-container: #005266;
+  --color-on-secondary-fixed: #001f28;
+
+  --color-background: #f3f3f6;
+  --color-on-background: #1a1c1e;
+  
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f3f3f6;
+  --color-surface-container: #eeeef0;
+  --color-surface-container-high: #e8e8ea;
+  --color-surface-container-highest: #e2e2e5;
+  --color-on-surface-variant: #424752;
+
+  --color-outline-variant: #c2c6d4;
+  --color-error: #ba1a1a;
+
+  /* --- FONT KUSTOM --- */
+  --font-headline-lg: "Hanken Grotesk", sans-serif;
+  --font-headline-xl: "Hanken Grotesk", sans-serif;
+  --font-body-md: "Plus Jakarta Sans", sans-serif;
+  --font-body-lg: "Plus Jakarta Sans", sans-serif;
+  --font-label-md: "Plus Jakarta Sans", sans-serif;
+}
+
+/* Reset bawaan biar margin rapi */
+html, body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}

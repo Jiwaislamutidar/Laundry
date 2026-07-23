@@ -7,10 +7,28 @@ function LaundrySekarang() {
     nama: '',
     whatsapp: '',
     layanan: 'kiloan',
-    estimasi: '',
+    estimasiBerat: 1,
     alamat: '',
-    catatan: ''
+    catatan: '',
+    metodePembayaran: 'cash'
   });
+
+  const hargaLayanan = {
+    kiloan: 5000,
+    kilat: 7000,
+    setrika: 5000,
+    lengkap: 10000
+  };
+
+  const namaLayanan = {
+    kiloan: 'Laundry Kiloan',
+    kilat: 'Laundry Kilat (6 Jam)',
+    setrika: 'Setrika Saja',
+    lengkap: 'Laundry + Setrika'
+  };
+
+  const hargaPerKg = hargaLayanan[formData.layanan] || 5000;
+  const estimasiHarga = formData.estimasiBerat * hargaPerKg;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -20,17 +38,56 @@ function LaundrySekarang() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleWeightChange = (amount) => {
+    setFormData((prev) => ({
+      ...prev,
+      estimasiBerat: Math.max(1, prev.estimasiBerat + amount)
+    }));
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const pesanWA = `Halo HydroWash, saya ingin memesan laundry:%0A%0A` +
-      `Nama: ${formData.nama}%0A` +
-      `WhatsApp: ${formData.whatsapp}%0A` +
-      `Layanan: ${formData.layanan}%0A` +
-      `Estimasi: ${formData.estimasi}%0A` +
-      `Alamat: ${formData.alamat}%0A` +
-      `Catatan: ${formData.catatan || '-'}`;
-    
-    window.open(`https://wa.me/6281234567890?text=${pesanWA}`, '_blank');
+
+    // Sesuaikan payload dengan nama kolom dan tipe ENUM di database image_c6ef3f.png
+    const payload = {
+      nama: formData.nama,
+      whatsapp: formData.whatsapp,
+      layanan: formData.layanan, // Kirim raw value: 'kiloan', 'kilat', dll
+      berat_kg: formData.estimasiBerat,
+      alamat: formData.alamat,
+      catatan: formData.catatan || null,
+      metode_pembayaran: formData.metodePembayaran, // Kirim 'cash' atau 'qris'
+      total_harga: estimasiHarga
+    };
+
+    try {
+      const response = await fetch('http://localhost:5000/api/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        alert('Pesanan berhasil dibuat! Kurir kami akan segera menjemput.');
+        setFormData({
+          nama: '',
+          whatsapp: '',
+          layanan: 'kiloan',
+          estimasiBerat: 1,
+          alamat: '',
+          catatan: '',
+          metodePembayaran: 'cash'
+        });
+      } else {
+        alert('Gagal membuat pesanan: ' + (data.message || 'Cek kembali data Anda'));
+      }
+    } catch (err) {
+      alert('Gagal terhubung ke server backend. Pastikan server aktif.');
+    }
   };
 
   return (
@@ -88,25 +145,35 @@ function LaundrySekarang() {
                   value={formData.layanan}
                   onChange={handleChange}
                 >
-                  <option value="kiloan">Laundry Kiloan</option>
-                  <option value="kilat">Laundry Kilat (6 Jam)</option>
-                  <option value="setrika">Setrika Saja</option>
-                  <option value="lengkap">Laundry + Setrika</option>
+                  <option value="kiloan">Laundry Kiloan (Rp 5.000/Kg)</option>
+                  <option value="kilat">Laundry Kilat 6 Jam (Rp 7.000/Kg)</option>
+                  <option value="setrika">Setrika Saja (Rp 5.000/Kg)</option>
+                  <option value="lengkap">Laundry + Setrika (Rp 10.000/Kg)</option>
                 </select>
               </div>
             </div>
 
             <div className="form-group">
-              <label htmlFor="estimasi">Estimasi Jumlah / Berat (Kg atau Pcs)</label>
-              <input
-                type="text"
-                id="estimasi"
-                name="estimasi"
-                required
-                value={formData.estimasi}
-                onChange={handleChange}
-                placeholder="Contoh: 5 Kg / 10 Pcs"
-              />
+              <label>Estimasi Berat Cucian (Kg)</label>
+              <div className="weight-control">
+                <button 
+                  type="button" 
+                  className="btn-weight" 
+                  onClick={() => handleWeightChange(-1)}
+                >
+                  <span className="material-symbols-outlined">remove</span>
+                </button>
+                <div className="weight-display">
+                  <span>{formData.estimasiBerat}</span> Kg
+                </div>
+                <button 
+                  type="button" 
+                  className="btn-weight" 
+                  onClick={() => handleWeightChange(1)}
+                >
+                  <span className="material-symbols-outlined">add</span>
+                </button>
+              </div>
             </div>
 
             <div className="form-group">
@@ -130,12 +197,50 @@ function LaundrySekarang() {
                 name="catatan"
                 value={formData.catatan}
                 onChange={handleChange}
-                placeholder="Contoh: Pisahkan baju luntur, jangan pakai pewangi berlebih"
+                placeholder="Contoh: Pisahkan baju luntur"
               />
             </div>
 
+            <div className="form-group">
+              <label>Metode Pembayaran</label>
+              <div className="payment-options">
+                <label className={`payment-radio ${formData.metodePembayaran === 'cash' ? 'active' : ''}`}>
+                  <input
+                    type="radio"
+                    name="metodePembayaran"
+                    value="cash"
+                    checked={formData.metodePembayaran === 'cash'}
+                    onChange={handleChange}
+                  />
+                  Bayar Tunai (Cash)
+                </label>
+                <label className={`payment-radio ${formData.metodePembayaran === 'qris' ? 'active' : ''}`}>
+                  <input
+                    type="radio"
+                    name="metodePembayaran"
+                    value="qris"
+                    checked={formData.metodePembayaran === 'qris'}
+                    onChange={handleChange}
+                  />
+                  QRIS
+                </label>
+              </div>
+
+              {formData.metodePembayaran === 'qris' && (
+                <div className="qris-container">
+                  <p className="qris-hint">Silakan scan QR Code di bawah ini:</p>
+                  <img src="/images/qr.png" alt="QRIS Payment" className="qris-image" />
+                </div>
+              )}
+            </div>
+
+            <div className="price-summary">
+              <span className="price-label">Estimasi Harga ({formData.estimasiBerat} Kg x Rp {hargaPerKg.toLocaleString('id-ID')}):</span>
+              <span className="price-total">Rp {estimasiHarga.toLocaleString('id-ID')}</span>
+            </div>
+
             <button type="submit" className="btn-submit">
-              Kirim Pesanan via WhatsApp
+              Kirim Pesanan Sekarang
               <span className="material-symbols-outlined">send</span>
             </button>
           </form>

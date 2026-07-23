@@ -54,9 +54,9 @@ function Homepage() {
               Nikmati layanan laundry premium dengan standar higienis tinggi. Kami menjaga pakaian Anda tetap bersih, wangi, dan awet seperti baru.
             </p>
             <div className="hero-buttons">
-              <button className="btn-delivery">
-                Pesan Antar Jemput
-              </button>
+              <Link to="/laundrysekarang" className="btn-primary" style={{ textDecoration: 'none' }}>
+              Pesan Antar Jemput
+            </Link>
               <div className="customer-info">
                 <div className="avatar-group">
                   <div className="avatar"><span className="material-symbols-outlined">person</span></div>
@@ -179,7 +179,9 @@ function Homepage() {
             <h2 className="cta-title">Tumpukan Baju Kotor Bikin Pusing?</h2>
             <p className="cta-desc">Serahkan pada ahlinya. Nikmati waktu luang Anda, biar kami yang urus cuciannya. Pesan sekarang dan dapatkan diskon 20% untuk pelanggan baru!</p>
             <div className="cta-buttons">
-              <button className="btn-primary btn-large">Order Sekarang</button>
+              <Link to="/laundrysekarang" className="btn-primary" style={{ textDecoration: 'none' }}>
+              Order Sekarang
+            </Link>
               <button className="btn-outline">Tanya Harga</button>
             </div>
           </div>
